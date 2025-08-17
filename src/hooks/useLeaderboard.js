@@ -10,6 +10,7 @@ import { onLeaderboardUpdate } from "../firebase/firestoreService";
  * - leaderboardData: An array of user objects, sorted by score.
  * - loading: A boolean indicating if the initial data fetch is in progress.
  */
+
 export const useLeaderboard = () => {
   const [leaderboardData, setLeaderboardData] = useState([]);
   const [loading, setLoading] = useState(true);

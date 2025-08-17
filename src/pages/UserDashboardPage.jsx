@@ -12,6 +12,11 @@ import Spinner from '../components/common/Spinner';
 import Leaderboard from '../components/dashboard/Leaderboard';
 import ProgressUpdater from '../components/dashboard/ProgressUpdater';
 
+// --- NEW IMPORTS ---
+import ProfileManager from '../components/dashboard/ProfileManager';
+import { triggerStatsUpdate } from '../firebase/functionsService';
+// --- END NEW IMPORTS ---
+
 // Re-using the modal from the Admin page for consistency
 const DeleteConfirmationModal = ({ isOpen, onClose, onConfirm, loading, error }) => {
   const [password, setPassword] = useState('');
@@ -34,9 +39,11 @@ const UserDashboardPage = () => {
   const [deleteError, setDeleteError] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // **THIS IS THE FIX**
-  // If the user is logged in but their data hasn't loaded yet, show a spinner.
-  // This handles the brief moment during signup where the profile is still being created.
+  // --- NEW STATE FOR SYNCING ---
+  const [isSyncing, setIsSyncing] = useState(false);
+  const [syncMessage, setSyncMessage] = useState('');
+  // --- END NEW STATE ---
+
   if (!userData) {
     return (
       <div className="bg-gray-900 min-h-screen flex justify-center items-center">
@@ -69,6 +76,24 @@ const UserDashboardPage = () => {
     }
   };
 
+  // --- NEW HANDLER FOR SYNCING ---
+  const handleSync = async () => {
+    console.log("Debug");
+    setIsSyncing(true);
+    setSyncMessage('Syncing...');
+    try {
+      const result = await triggerStatsUpdate();
+      // The leaderboard hook should automatically update the UI
+      setSyncMessage(`Sync successful! New count: ${result.data.solvedCount}`);
+    } catch (error) {
+      console.error("Sync failed:", error);
+      setSyncMessage(`Error: ${error.message}`);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
+  // --- END NEW HANDLER ---
+
   return (
     <>
       <div className="min-h-screen bg-gray-900 text-white p-4 sm:p-6 lg:p-8">
@@ -76,6 +101,25 @@ const UserDashboardPage = () => {
         <main className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-1">
             <ProgressUpdater userId={user.uid} currentProgress={userData.dsaProblemsSolved} />
+            
+            {/* --- NEW PROFILE MANAGER AND SYNC BUTTON --- */}
+            <ProfileManager userProfile={userData} />
+            <div className="bg-gray-800 p-6 rounded-2xl shadow-lg mt-8 text-center">
+                <h3 className="text-xl font-bold text-cyan-400 mb-4">Sync Your Stats</h3>
+                <p className="text-sm text-gray-400 mb-4">
+                    After saving your handle, click here to update your solved problem count automatically.
+                </p>
+                <button 
+                    onClick={handleSync} 
+                    disabled={isSyncing}
+                    className="w-full py-3 px-4 bg-cyan-600 hover:bg-cyan-700 text-white font-bold rounded-lg transition disabled:bg-cyan-400"
+                >
+                    {isSyncing ? 'Syncing...' : 'Sync with Codeforces'}
+                </button>
+                {syncMessage && <p className="text-sm text-center text-gray-400 mt-3">{syncMessage}</p>}
+            </div>
+            {/* --- END NEW COMPONENTS --- */}
+
           </div>
           <div className="lg:col-span-2">
             {leaderboardLoading ? <Spinner /> : <Leaderboard leaderboardData={leaderboardData} currentUserId={user.uid} />}

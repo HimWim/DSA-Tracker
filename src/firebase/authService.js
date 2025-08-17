@@ -24,6 +24,7 @@ import { createUserProfile } from "./firestoreService";
  * @returns {Promise<UserCredential>} A promise that resolves with the user credential object.
  * @throws {Error} Throws an error if signup fails or username is taken.
  */
+
 export const signUp = async (email, password, username) => {
   try {
     const userCredential = await createUserWithEmailAndPassword(

@@ -1,13 +1,9 @@
 // src/firebase/config.js
 
 import { initializeApp } from "firebase/app";
-import { getFirestore } from "firebase/firestore";
+import { getFirestore, connectFirestoreEmulator } from "firebase/firestore";
 import { getAuth, connectAuthEmulator } from "firebase/auth";
-import {
-  getFunctions,
-  httpsCallable,
-  connectFunctionsEmulator,
-} from "firebase/functions";
+import { getFunctions, connectFunctionsEmulator } from "firebase/functions";
 
 // Your web app's Firebase configuration.
 const firebaseConfig = {
@@ -22,19 +18,22 @@ const firebaseConfig = {
 // Initialize the core Firebase app
 const app = initializeApp(firebaseConfig);
 
-// --- Initialize and Export All Firebase Services ---
-
-// Initialize Auth and Firestore
+// Initialize services
 const auth = getAuth(app);
 const db = getFirestore(app);
-
-// **THE FIX IS HERE:**
-// Initialize Functions and explicitly connect it to the auth instance.
-// This creates a strong link and ensures the auth state is always known.
 const functions = getFunctions(app, "us-central1");
 
-// Create the specific callable function we need.
-const deleteUserFunction = httpsCallable(functions, "deleteUser");
+// --- THE FIX IS HERE ---
+// This block checks if the app is running on localhost.
+// If it is, it connects all relevant services to the local Firebase emulators.
+if (window.location.hostname === "localhost") {
+  console.log("DEV MODE: Connecting to Firebase Emulators");
+  // Point auth to the Auth Emulator
+  connectAuthEmulator(auth, "http://localhost:9099");
+  // Point functions to the Functions Emulator
+  connectFunctionsEmulator(functions, "localhost", 5001);
+  connectFirestoreEmulator(db, "localhost", 8080);
+}
 
 // Export everything for the rest of the app to use
-export { db, auth, deleteUserFunction };
+export { app, db, auth, functions };
