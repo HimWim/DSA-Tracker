@@ -1,6 +1,6 @@
 // src/pages/UserDashboardPage.jsx
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
 import { useLeaderboard } from '../hooks/useLeaderboard';
 import { logout } from '../firebase/authService';
@@ -38,12 +38,13 @@ const UserDashboardPage = () => {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [deleteError, setDeleteError] = useState('');
   const [isDeleting, setIsDeleting] = useState(false);
-
+  
   // --- NEW STATE FOR SYNCING ---
   const [isSyncing, setIsSyncing] = useState(false);
   const [syncMessage, setSyncMessage] = useState('');
   // --- END NEW STATE ---
-
+  
+  
   if (!userData) {
     return (
       <div className="bg-gray-900 min-h-screen flex justify-center items-center">
@@ -51,7 +52,7 @@ const UserDashboardPage = () => {
       </div>
     );
   }
-
+  
   const handleLogout = async () => {
     try {
       await logout();
@@ -59,7 +60,7 @@ const UserDashboardPage = () => {
       console.error("Error signing out: ", error);
     }
   };
-
+  
   const handleDeleteConfirm = async (password) => {
     setIsDeleting(true);
     setDeleteError('');
@@ -75,10 +76,10 @@ const UserDashboardPage = () => {
       setIsDeleting(false);
     }
   };
-
+  
   // --- NEW HANDLER FOR SYNCING ---
   const handleSync = async () => {
-    console.log("Debug");
+    // console.log("Debug");
     setIsSyncing(true);
     setSyncMessage('Syncing...');
     try {
@@ -92,8 +93,11 @@ const UserDashboardPage = () => {
       setIsSyncing(false);
     }
   };
-  // --- END NEW HANDLER ---
-
+  
+  useEffect(()=>{
+    handleSync()
+  },[])
+  
   return (
     <>
       <div className="min-h-screen bg-gray-900 text-white p-4 sm:p-6 lg:p-8">

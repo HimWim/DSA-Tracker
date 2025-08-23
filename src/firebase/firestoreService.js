@@ -56,7 +56,6 @@ export const createUserProfile = async (userId, username, data) => {
 };
 
 /**
- * **NEW FUNCTION**
  * Deletes all of a user's data from Firestore in a single atomic operation.
  * @param {string} userId - The ID of the user to delete.
  * @param {string} username - The username of the user to delete.

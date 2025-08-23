@@ -25,7 +25,7 @@ import { createUserProfile } from "./firestoreService";
  * @throws {Error} Throws an error if signup fails or username is taken.
  */
 
-export const signUp = async (email, password, username) => {
+export const signUp = async (email, password, username, codeforcesHandle) => {
   try {
     const userCredential = await createUserWithEmailAndPassword(
       auth,
@@ -38,6 +38,7 @@ export const signUp = async (email, password, username) => {
     await createUserProfile(user.uid, username, {
       email: user.email,
       uid: user.uid,
+      codeforcesHandle: codeforcesHandle.trim() || "",
     });
 
     return userCredential;

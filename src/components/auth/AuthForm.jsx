@@ -9,7 +9,7 @@ const AuthForm = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [username, setUsername] = useState(''); // <-- State for the new username field
-  const [leetHandle, setLeetHandle] = useState(''); 
+  const [codeforcesHandle, setCodeforcesHandle] = useState('');
 
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -28,7 +28,7 @@ const AuthForm = () => {
         if (password.length < 6) throw new Error("Password must be at least 6 characters long.");
         if (!username || username.length < 3) throw new Error("Username must be at least 3 characters long.");
         // Pass the new username to the signUp function
-        await signUp(email, password, username);
+        await signUp(email, password, username, codeforcesHandle);
       } else if (formMode === 'reset') {
         await sendPasswordReset(email);
         setSuccess("Password reset email sent! Please check your inbox.");
@@ -74,8 +74,25 @@ const AuthForm = () => {
             <div className="mb-4">
               <label className="block text-gray-400 mb-2" htmlFor="username">Choose a Username</label>
               <p className="text-xs text-violet-400 mb-2">This is your public name. Please do not use your real name.</p>
-              <input type="text" id="username" value={username} onChange={(e) => setUsername(e.target.value)} className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required minLength="3" placeholder="e.g., CodeNinja7" />
-            </div>
+              <input type="text" id="username" value={username} onChange={(e) => setUsername(e.target.value)} className="mb-4 w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required minLength="3" placeholder="e.g., CodeNinja7" />
+            
+            <div>
+                <label htmlFor="handle" className="block text-gray-400 mb-2">
+                  <p className="text-xs text-violet-400 mb-2">Codeforces Handle (Optional)</p>
+                </label>
+            <div className="mt-1">
+            <input
+              id="handle"
+              name="handle"
+              type="text"
+              value={codeforcesHandle}
+              onChange={(e) => setCodeforcesHandle(e.target.value)}
+              placeholder="e.g., tourist"
+              className="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-cyan-500"
+            />
+      </div>
+    </div>
+          </div>
           )}
 
           {/* Password input (not for reset) */}
